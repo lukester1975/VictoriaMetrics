@@ -460,8 +460,32 @@ func transformBucketsLimit(tfa *transformFuncArg) ([]*timeseries, error) {
 				prevValue = value
 			}
 		}
+
+		// Preserve the bucket previous to the first populated bucket for min value accuracy and
+		// the last populated bucket for max value accuracy (if +Inf is empty).
+		zeroish := 1e-9
+		minPopulatedIdx := 0
+		maxPopulatedIdx := len(leGroup) - 2
+
+		for minPopulatedIdx <= maxPopulatedIdx {
+			if math.Abs(leGroup[minPopulatedIdx].hits) >= zeroish {
+				break
+			}
+			minPopulatedIdx++
+		}
+
+		if math.Abs(leGroup[len(leGroup)-1].hits) < zeroish {
+			for maxPopulatedIdx > minPopulatedIdx {
+				if math.Abs(leGroup[maxPopulatedIdx].hits) >= zeroish {
+					break
+				}
+				maxPopulatedIdx--
+			}
+		}
+
+		leGroup = append(leGroup[max(0, minPopulatedIdx-1):maxPopulatedIdx+1], leGroup[len(leGroup)-1])
+
 		for len(leGroup) > limit {
-			// Preserve the first and the last bucket for better accuracy for min and max values
 			xxMinIdx := 1
 			minMergeHits := leGroup[1].hits + leGroup[2].hits
 			for i := range leGroup[1 : len(leGroup)-2] {
