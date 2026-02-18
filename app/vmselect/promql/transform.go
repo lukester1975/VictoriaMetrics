@@ -456,6 +456,9 @@ func transformBucketsLimit(tfa *transformFuncArg) ([]*timeseries, error) {
 			for i := range leGroup {
 				xx := &leGroup[i]
 				value := xx.ts.Values[n]
+				if math.IsNaN(value) {
+					value = 0
+				}
 				xx.hits += value - prevValue
 				prevValue = value
 			}
