@@ -466,7 +466,7 @@ func transformBucketsLimit(tfa *transformFuncArg) ([]*timeseries, error) {
 			minMergeHits := leGroup[1].hits + leGroup[2].hits
 			for i := range leGroup[1 : len(leGroup)-2] {
 				mergeHits := leGroup[i+1].hits + leGroup[i+2].hits
-				if mergeHits < minMergeHits {
+				if (math.Abs(mergeHits) >= 1e-6) && (mergeHits < minMergeHits) {
 					xxMinIdx = i + 1
 					minMergeHits = mergeHits
 				}
